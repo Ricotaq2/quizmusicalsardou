@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Musical Michel Sardou</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <video id="video-bg" autoplay playsinline>
+  <source src="Montage_videos_Sardou.mp4" type="video/mp4">
+</video>
+
+  <div class="quiz-container">
+      <div id="app">
+        <h1>Quiz Musical de Michel Sardou</h1>
+    
+        <p id="score"></p>
+        <audio id="player" controls></audio>
+    
+        <div id="questionZone"></div>
+
+        <div id="message" style="font-size:30px; margin-top:15px;"></div>
+
+      </div>
+  </div>
+  
+  
+  
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+
+<script>
+
+const sonCanon = new Audio("Explosion.mp3");
+const sonApplaudissements = new Audio("Applause.mp3");
+
+// réglages optionnels
+sonCanon.volume = 0.7;
+sonApplaudissements.volume = 0.6;
+
+
+const questions = [ 
+{ extrait: "Music_01_Verdun.mp3", options: ["Vladimir Ilitch", "Je viens du Sud", "Verdun"], correct: 2 },
+{ extrait: "Music_02_Musulmanes.mp3", options: ["Un enfant", "Musulmanes", "Être une femme"], correct: 1 },
+{ extrait: "Music_03_Un fille aux yeux clairs.mp3", options: ["Le France", "Marie-Jeanne", "Une fille aux yeux clairs"], correct: 2 },
+{ extrait: "Music_04_Je vole.mp3", options: ["Un accident", "Je vole", "Vladimir Ilitch"], correct: 1 },
+{ extrait: "Music_05_Le privilège.mp3", options: ["Déborah", "Le temps des colonies", "Le privilège"], correct: 2 },
+{ extrait: "Music_06_Je me souviens d'un adieu.mp3", options: ["Je n'ai jamais su dire", "Je me souviens d'un adieu", "La tête assez dure"], correct: 1 },
+{ extrait: "Music_07_La vieille.mp3", options: ["Je n'oublie pas", "L'acteur", "La vieille"], correct: 2 },
+{ extrait: "Music_08_Le privilège2.mp3", options: ["Le privilège", "Danton", "La dernière danse"], correct: 0 },
+{ extrait: "Music_09_Le successeur.mp3", options: ["Le successeur", "Vivant", "Le choix du fou"], correct: 0 },
+{ extrait: "Music_10_Danton.mp3", options: ["Le livre du temps", "Danton", "L'humaine Différence"], correct: 1 },
+{ extrait: "Music_11_40 ans.mp3", options: ["40 ans", "Le temps des colonies", "La colombe"], correct: 0 },
+{ extrait: "Music_12_Victoria.mp3", options: ["Les amants", "Aurevoir", "Victoria"], correct: 2 },
+{ extrait: "Music_13_Le choix du fou.mp3", options: ["La haine", "Le vétéran", "Le choix du fou"], correct: 2 },
+{ extrait: "Music_14_Les lacs du Connemara.mp3", options: ["Le choix du fou", "Le surveillant général", "Les lacs du Connemara"], correct: 2 },
+{ extrait: "Music_15_La java de Broadway.mp3", options: ["La java de Broadway", "Le France", "Allons Danser"], correct: 0 },
+{ extrait: "Music_16_La dernière danse.mp3", options: ["La dernière danse", "Victoria", "Le vieux est de retour"], correct: 0 },
+{ extrait: "Music_17_J'habite en France.mp3", options: ["La colombe", "La donneuse", "J'habite en France"], correct: 2 },
+{ extrait: "Music_18_Vivant.mp3", options: ["La corrida n'aura pas lieu", "Le chanteur des rues", "Vivant"], correct: 2 },
+{ extrait: "Music_19_Tout s'oublie.mp3", options: ["L'award", "Tout s'oublie", "L'autre femme"], correct: 1 },
+{ extrait: "Music_20_Souris-moi.mp3", options: ["Le livre du temps", "Le grand réveil", "Souris-moi"], correct: 2 },
+{ extrait: "Music_21_Rouge.mp3", options: ["Rouge", "Le cinéma d'Audiard", "La chanson d'Eddy"], correct: 0 },
+{ extrait: "Music_22_Afrique adieu.mp3", options: ["La jungle", "Afrique adieu", "Kilimandjaro"], correct: 1 },
+{ extrait: "Music_23_Dix ans plus tôt.mp3", options: ["L'autre femme", "La donneuse", "Dix ans plus tôt"], correct: 2 },
+{ extrait: "Music_24_En chantant.mp3", options: ["L'Atlantique", "Le mauvais homme", "En chantant"], correct: 2 },
+{ extrait: "Music_25_Être une femme.mp3", options: ["La vieille", "Être une femme", "Je ne t'ai pas trompée"], correct: 1 },
+];
+
+let index = 0;
+let score = 0;
+
+function recommencerQuiz() {
+  index = 0;
+  score = 0;
+  afficherQuestion();
+}
+
+
+function afficherQuestion() {
+document.getElementById("message").textContent = "";
+  if (index >= questions.length) return afficherResultat();
+  const q = questions[index];
+  document.getElementById("player").src = q.extrait;
+  let html = `<p class='question'>Question ${index + 1} / ${questions.length}</p>`;
+  q.options.forEach((opt, i) => {
+    html += `<button class='btn' onclick='choisir(${i})'>${opt}</button><br>`;
+  });
+  document.getElementById("questionZone").innerHTML = html;
+  
+}
+
+
+function choisir(i) {
+  if (i === questions[index].correct) {
+    score++;
+    document.getElementById("message").textContent = "✅ Bonne réponse !";
+  } else {
+    document.getElementById("message").textContent = "❌ Mauvaise réponse";
+  }
+
+  index++;
+  setTimeout(afficherQuestion, 1100);
+}
+
+
+
+function afficherResultat() {
+  const total = questions.length;
+  let message = "";
+  let boutonRecommencer = "";
+
+  if (score === total) {
+    message = "🎉 Sans faute ! Incroyable performance !";
+    lancerConfettis();
+  } 
+  else if (score >= total * 0.8) {
+    message = "👏 Excellent score ! Tu y es presque !";
+    boutonRecommencer = `<button class="btn" onclick="recommencerQuiz()">Recommencer</button>`;
+  } 
+  else {
+    message = "💪 Continue, tu peux faire mieux !";
+    boutonRecommencer = `<button class="btn" onclick="recommencerQuiz()">Recommencer</button>`;
+  }
+
+  document.getElementById("questionZone").innerHTML = `
+    <h1>Quiz terminé !</h1>
+    <p>Ton score : ${score} / ${total}</p>
+    <p style="font-size:22px; font-weight:bold;">${message}</p>
+    ${boutonRecommencer}
+  `;
+}
+
+
+function lancerConfettis() {
+  // 🔊 sons
+  sonCanon.currentTime = 0;
+  sonApplaudissements.currentTime = 0;
+  sonCanon.play();
+  sonApplaudissements.play();
+
+  const duration = 2000;
+  const end = Date.now() + duration;
+
+  (function frame() {
+    confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 } });
+    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 } });
+
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+
+
+/* function lancerConfettis() {
+  const duration = 2000;
+  const end = Date.now() + duration;
+
+  (function frame() {
+    confetti({ particleCount: 6, angle: 60, spread: 55, origin: { x: 0 } });
+    confetti({ particleCount: 6, angle: 120, spread: 55, origin: { x: 1 } });
+
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+} */
+
+// afficherQuestion();
+const DELAI_AVANT_QUIZ = 14000; // 4 secondes
+
+setTimeout(() => {
+  if (typeof afficherQuestion === "function") {
+    afficherQuestion();
+  }
+}, DELAI_AVANT_QUIZ);
+
+
+</script>
+
+<script>
+  const video = document.getElementById("video-bg");
+  const quiz = document.querySelector(".quiz-container");
+
+  if (video && quiz) {
+    video.addEventListener("ended", () => {
+      // disparition progressive de la vidéo
+      video.style.opacity = 0;
+
+      setTimeout(() => {
+        video.style.display = "none";
+
+        // apparition du quiz
+        quiz.style.display = "block";
+        setTimeout(() => {
+          quiz.style.opacity = 1;
+        }, 50);
+
+      }, 500);
+    });
+  }
+</script>
+
+
+  
+</body>
+
+</html>
